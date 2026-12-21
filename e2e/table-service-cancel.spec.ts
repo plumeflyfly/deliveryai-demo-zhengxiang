@@ -170,4 +170,48 @@ test.describe('桌边服务取消呼叫 - E2E 验收测试', () => {
     await expect(page.getByRole('dialog').getByText('已取消', { exact: true })).toBeVisible()
     await expect(page.getByRole('status')).toContainText('已取消呼叫：加汤')
   })
+
+  test('E2E-CANCEL-009: 控制台待响应数量与顾客侧口径一致，响应后仅剩余等待记录被推进', async ({ page }) => {
+    await enterMenu(page)
+    await openServiceSheet(page)
+    await callService(page, '加汤')
+    await callService(page, '加饮料')
+    await page.getByRole('dialog').getByRole('button', { name: '取消加汤呼叫' }).click()
+    await closeDialog(page)
+
+    await page.getByRole('button', { name: '演示控制台' }).click()
+    const consoleDialog = page.getByRole('dialog')
+    await expect(consoleDialog.getByText('1 个待响应', { exact: true })).toBeVisible()
+    await consoleDialog.getByRole('button', { name: '模拟服务员响应' }).click()
+    await expect(consoleDialog.getByText('0 个待响应', { exact: true })).toBeVisible()
+    await consoleDialog.getByRole('button', { name: '完成设置' }).click()
+    await expect(consoleDialog).toBeHidden()
+
+    await openServiceSheet(page)
+    const dialog = page.getByRole('dialog')
+    await expect(dialog.getByText('已取消', { exact: true })).toHaveCount(1)
+    await expect(dialog.getByText('已响应', { exact: true })).toHaveCount(1)
+    await expect(dialog.getByRole('button', { name: /^取消.*呼叫$/ })).toHaveCount(0)
+    await expect(headerServiceDot(page)).toHaveCount(0)
+  })
+
+  test('E2E-CANCEL-010: 买单呼叫与一键加汤路径均可取消，其他等待记录保留', async ({ page }) => {
+    await enterMenu(page)
+    await openServiceSheet(page)
+    const dialog = page.getByRole('dialog')
+    await dialog.getByRole('button', { name: '一键呼叫加汤' }).click()
+    await callService(page, '买单')
+    await dialog.getByRole('button', { name: '取消买单呼叫' }).click()
+
+    await expect(dialog.getByText('已取消', { exact: true })).toHaveCount(1)
+    await expect(dialog.getByText(/取消于 \d{2}:\d{2}/)).toBeVisible()
+    await expect(page.getByRole('status')).toContainText('已取消呼叫：买单')
+    await expect(dialog.getByRole('button', { name: '取消加汤呼叫' })).toBeVisible()
+    await expect(dialog.getByText('等待响应', { exact: true })).toHaveCount(1)
+
+    await closeDialog(page)
+    await expect(headerServiceDot(page)).toHaveCount(1)
+    await page.getByRole('button', { name: '演示控制台' }).click()
+    await expect(page.getByRole('dialog').getByText('1 个待响应', { exact: true })).toBeVisible()
+  })
 })
