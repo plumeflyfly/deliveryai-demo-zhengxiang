@@ -1,6 +1,6 @@
 # AGENTS.md
 
-> 供 AI 编码 Agent 阅读的仓库事实与约定。通用的测试执行/Review 规范见 [docs/agent-testing.md](docs/agent-testing.md)，GitHub Pages 发布核验见 [docs/agent-release.md](docs/agent-release.md)。
+> 供 AI 编码 Agent 阅读的仓库事实与约定。通用的测试执行/Review 规范见 [docs/agent-testing.md](docs/agent-testing.md)，GitHub Pages 发布核验见 [docs/agent-release.md](docs/agent-release.md)，veFaaS 部署与核验见 [docs/vefaas-deploy.md](docs/vefaas-deploy.md)。
 > 修改本文件需同步更新相关代码描述。
 
 ## 项目概述
