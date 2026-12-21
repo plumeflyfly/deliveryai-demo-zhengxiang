@@ -140,7 +140,7 @@ export default function App() {
         <CheckoutView items={state.orderItems} paid={state.paid} onPay={() => dispatch({ type: 'PAY' })} onBack={() => changeView('order')} />
       )}
 
-      <ServiceSheet open={serviceOpen} requests={state.services} onOpenChange={setServiceOpen} onCall={(service) => dispatch({ type: 'CALL_SERVICE', service })} />
+      <ServiceSheet open={serviceOpen} requests={state.services} onOpenChange={setServiceOpen} onCall={(service) => dispatch({ type: 'CALL_SERVICE', service })} onCancel={(id) => dispatch({ type: 'CANCEL_SERVICE', id })} />
       <DemoConsole
         open={consoleOpen}
         table={state.table}
@@ -176,7 +176,7 @@ export default function App() {
         <MobileNav active={consoleOpen} icon={LayoutDashboard} label={t('common.nav_demo')} onClick={() => setConsoleOpen(true)} />
       </nav>
 
-      <div className="pointer-events-none fixed left-1/2 top-24 z-40 -translate-x-1/2 rounded-full bg-charcoal-900/90 px-4 py-2 text-xs font-semibold text-white shadow-float">
+      <div role="status" aria-live="polite" className="pointer-events-none fixed left-1/2 top-24 z-[60] -translate-x-1/2 rounded-full bg-charcoal-900/90 px-4 py-2 text-xs font-semibold text-white shadow-float">
         {state.lastMessage}
       </div>
     </div>

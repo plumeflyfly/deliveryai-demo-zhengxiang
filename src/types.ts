@@ -33,11 +33,14 @@ export interface OrderItem extends CartItem {
   cancelState?: 'requested' | 'approved'
 }
 
+export type ServiceRequestStatus = 'waiting' | 'responded' | 'cancelled'
+
 export interface ServiceRequest {
   id: string
   type: string
   createdAt: string
-  status: 'waiting' | 'responded'
+  status: ServiceRequestStatus
+  cancelledAt?: string
 }
 
 export interface AppState {
@@ -62,6 +65,7 @@ export type AppAction =
   | { type: 'SET_STAGE'; stage: OrderStage }
   | { type: 'TOGGLE_SOLD_OUT'; productId: string }
   | { type: 'CALL_SERVICE'; service: string }
+  | { type: 'CANCEL_SERVICE'; id: string }
   | { type: 'RESPOND_SERVICES' }
   | { type: 'REQUEST_CANCEL'; uid: string }
   | { type: 'PAY' }

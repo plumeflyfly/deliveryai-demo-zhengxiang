@@ -1,6 +1,6 @@
 import i18next from 'i18next'
 import { uid } from '@/lib/utils'
-import type { AppAction, AppState } from '@/types'
+import type { AppAction, AppState, ServiceRequest } from '@/types'
 
 export const initialState: AppState = {
   view: 'home',
@@ -23,6 +23,8 @@ const stageMessages: Record<string, string> = {
 }
 
 const localeForLanguage = (lang: string) => (lang === 'en' ? 'en-US' : 'zh-CN')
+
+const formatTime = () => new Date().toLocaleTimeString(localeForLanguage(i18next.language), { hour: '2-digit', minute: '2-digit' })
 
 export function orderReducer(state: AppState, action: AppAction): AppState {
   switch (action.type) {
@@ -74,12 +76,28 @@ export function orderReducer(state: AppState, action: AppAction): AppState {
       const serviceName = i18next.t(`${action.service}.name`)
       return {
         ...state,
-        services: [...state.services, { id: uid(), type: serviceName, createdAt: new Date().toLocaleTimeString(localeForLanguage(i18next.language), { hour: '2-digit', minute: '2-digit' }), status: 'waiting' }],
+        services: [...state.services, { id: uid(), type: serviceName, createdAt: formatTime(), status: 'waiting' }],
         lastMessage: i18next.t('message.service_called', { service: serviceName }),
       }
     }
-    case 'RESPOND_SERVICES':
-      return { ...state, services: state.services.map((service) => ({ ...service, status: 'responded' })), lastMessage: i18next.t('message.service_responded') }
+    case 'CANCEL_SERVICE': {
+      const target = state.services.find((service) => service.id === action.id)
+      if (!target || target.status !== 'waiting') return state
+      const cancelledAt = formatTime()
+      return {
+        ...state,
+        services: state.services.map((service): ServiceRequest => service.id === action.id ? { ...service, status: 'cancelled', cancelledAt } : service),
+        lastMessage: i18next.t('message.service_cancelled', { service: target.type }),
+      }
+    }
+    case 'RESPOND_SERVICES': {
+      if (!state.services.some((service) => service.status === 'waiting')) return state
+      return {
+        ...state,
+        services: state.services.map((service): ServiceRequest => service.status === 'waiting' ? { ...service, status: 'responded' } : service),
+        lastMessage: i18next.t('message.service_responded'),
+      }
+    }
     case 'REQUEST_CANCEL':
       return {
         ...state,
